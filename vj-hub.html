@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VJ Hub — Vodafone Jira Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f4f4f4; --surface:#ffffff; --surface2:#f9f9f9; --surface3:#f0f0f0;
+  --border:#e2e2e2; --border2:#d0d0d0;
+  --text:#1a1a1a; --text2:#555; --text3:#999;
+  --accent:#e60000; --accent-dark:#cc0000; --accent-dim:rgba(230,0,0,0.08);
+  --fixed:#16a34a;   --fixed-bg:rgba(22,163,74,0.1);
+  --hold:#ea580c;    --hold-bg:rgba(234,88,12,0.1);
+  --retest:#ca8a04;  --retest-bg:rgba(202,138,4,0.1);
+  --blocked:#dc2626; --blocked-bg:rgba(220,38,38,0.1);
+  --scope:#6b7280;   --scope-bg:rgba(107,114,128,0.1);
+  --question:#7c3aed;--question-bg:rgba(124,58,237,0.1);
+  --open:#2563eb;    --open-bg:rgba(37,99,235,0.1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;overflow:hidden;}
+#app{display:flex;flex-direction:column;width:100%;height:100vh;}
+
+/* TOPBAR */
+#topbar{flex-shrink:0;height:52px;background:#e60000;display:flex;align-items:center;padding:0 18px;gap:14px;box-shadow:0 2px 10px rgba(180,0,0,0.3);}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:#fff;display:flex;align-items:center;gap:9px;white-space:nowrap;}
+.logo-icon{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;}
+.logo-sub{font-size:10px;color:rgba(255,255,255,0.65);font-weight:400;margin-left:1px;}
+.tb-sep{width:1px;height:20px;background:rgba(255,255,255,0.25);flex-shrink:0;}
+.sess-pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:7px;padding:5px 12px;font-size:11px;color:#fff;cursor:pointer;white-space:nowrap;transition:background .12s;position:relative;}
+.sess-pill:hover{background:rgba(255,255,255,0.25);}
+.live{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:blink 2s infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.tb-r{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;cursor:pointer;flex-shrink:0;}
+.tb-btn{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:6px;font-size:11px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.15);color:#fff;transition:background .12s;white-space:nowrap;}
+.tb-btn:hover{background:rgba(255,255,255,0.25);}
+#jira-dot{width:8px;height:8px;border-radius:50%;cursor:pointer;flex-shrink:0;transition:background .2s;}
+
+/* BODY */
+#body-row{flex:1;display:flex;overflow:hidden;min-height:0;}
+
+/* SIDEBAR */
+#sidebar{flex-shrink:0;width:206px;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:14px 0;}
+.s-sec{margin-bottom:4px;}
+.s-lbl{padding:0 16px 5px;font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);display:flex;align-items:center;justify-content:space-between;padding-right:12px;}
+.s-lbl button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:16px;line-height:1;}
+.si{display:flex;align-items:center;gap:8px;padding:7px 12px;margin:0 4px;border-radius:7px;cursor:pointer;color:var(--text2);font-size:12px;transition:background .12s,color .12s;}
+.si:hover{background:var(--surface3);color:var(--text);}
+.si.on{background:var(--accent-dim);color:var(--accent);}
+.sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.scnt{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3);background:var(--surface3);border-radius:8px;padding:1px 6px;}
+.si.on .scnt{color:var(--accent);background:var(--accent-dim);}
+.sdiv{height:1px;background:var(--border);margin:8px 12px;}
+.mav{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;flex-shrink:0;}
+
+/* CONTENT */
+#content{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+
+/* TOOLBAR */
+#toolbar{flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.tbh h2{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;line-height:1;}
+.tbh p{font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace;margin-top:2px;}
+.srch{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:6px 11px;flex:1;max-width:270px;min-width:120px;}
+.srch input{background:none;border:none;outline:none;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;width:100%;}
+.srch input::placeholder{color:var(--text3);}
+.chip{padding:4px 10px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--border);color:var(--text2);background:transparent;font-family:'DM Sans',sans-serif;transition:all .12s;}
+.chip:hover{border-color:var(--border2);color:var(--text);}
+.chip.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);}
+.btn{display:flex;align-items:center;gap:5px;padding:7px 13px;border-radius:7px;font-size:12px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;transition:all .12s;white-space:nowrap;}
+.btn-p{background:var(--accent);color:#fff;}
+.btn-p:hover{background:var(--accent-dark);}
+.btn-g{background:transparent;color:var(--text2);border:1px solid var(--border2);}
+.btn-g:hover{background:var(--surface3);color:var(--text);}
+
+/* STATS */
+#stats{flex-shrink:0;display:flex;background:var(--surface);border-bottom:2px solid var(--border);}
+.stat{flex:1;padding:8px 16px;display:flex;flex-direction:column;border-right:1px solid var(--border);cursor:pointer;transition:background .12s;}
+.stat:last-child{border-right:none;}
+.stat:hover{background:var(--surface3);}
+.stat-n{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:500;line-height:1;}
+.stat-l{font-size:9.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-top:2px;}
+
+/* MID */
+#mid{flex:1;display:flex;overflow:hidden;min-height:0;}
+#tw{flex:1;overflow:auto;}
+table{width:100%;border-collapse:collapse;min-width:900px;}
+thead{position:sticky;top:0;z-index:10;}
+thead tr{background:var(--surface2);}
+th{padding:8px 10px;text-align:left;font-size:9.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--border);white-space:nowrap;user-select:none;}
+tbody tr{border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;}
+tbody tr:hover{background:#fef9f9;}
+tbody tr.sel{background:var(--accent-dim);}
+td{padding:8px 10px;vertical-align:middle;}
+.tc{width:32px;}.tn{width:36px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text3);}
+.bname{font-size:12.5px;max-width:270px;line-height:1.35;}
+.bkey{font-size:9.5px;color:var(--text3);font-family:'IBM Plex Mono',monospace;margin-top:2px;}
+
+/* PILL */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;position:relative;}
+.pill .dot{width:5px;height:5px;border-radius:50%;}
+.p-open{background:var(--open-bg);color:var(--open);}
+.p-fixed{background:var(--fixed-bg);color:var(--fixed);}
+.p-hold{background:var(--hold-bg);color:var(--hold);}
+.p-retest{background:var(--retest-bg);color:var(--retest);}
+.p-blocked{background:var(--blocked-bg);color:var(--blocked);}
+.p-scope{background:var(--scope-bg);color:var(--scope);}
+.p-question{background:var(--question-bg);color:var(--question);}
+
+/* DROPDOWNS */
+.sdd{display:none;position:absolute;top:calc(100% + 5px);left:0;background:var(--surface);border:1px solid var(--border2);border-radius:9px;padding:4px;min-width:130px;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.12);}
+.sdd.open{display:block;}
+.sdd-i{display:flex;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer;transition:background .1s;}
+.sdd-i:hover{background:var(--surface3);}
+
+/* PRI */
+.pri{font-size:11px;display:flex;align-items:center;gap:3px;}
+.pri.H{color:var(--blocked);}.pri.M{color:var(--retest);}.pri.L{color:var(--text3);}
+
+/* MONO COPY */
+.mcopy{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text2);display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.cpb{opacity:0;cursor:pointer;background:var(--surface3);border:none;border-radius:3px;padding:1px 4px;color:var(--text3);font-size:9px;transition:opacity .12s;}
+.mcopy:hover .cpb,.ec:hover .cpb{opacity:1;}
+.cpb:hover{color:var(--accent);}
+
+/* ASSIGNEE */
+.asgn-btn{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text2);background:transparent;border:none;cursor:pointer;padding:2px 6px;border-radius:6px;font-family:'DM Sans',sans-serif;position:relative;transition:background .12s;}
+.asgn-btn:hover{background:var(--surface3);color:var(--text);}
+
+/* EDITABLE CELL */
+.ec{display:inline-flex;align-items:center;gap:4px;min-width:50px;max-width:170px;padding:3px 5px;border-radius:5px;cursor:text;transition:background .12s;border:1px solid transparent;}
+.ec:hover{background:var(--surface3);border-color:var(--border);}
+.ec-val{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ec-empty{font-size:10.5px;color:var(--text3);font-style:italic;}
+.ec-cp{flex-shrink:0;}
+.ec-input{background:var(--surface2);border:1px solid var(--accent);border-radius:4px;padding:3px 6px;color:var(--text);font-size:11px;outline:none;width:100%;}
+.ec-mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px;}
+.cmt-cell{max-width:170px;}
+
+/* TIMESTAMP */
+.ts{font-size:10.5px;color:var(--text3);font-family:'IBM Plex Mono',monospace;white-space:nowrap;}
+
+/* DETAIL PANEL */
+#dp{width:0;overflow:hidden;flex-shrink:0;background:var(--surface);border-left:1px solid var(--border);transition:width .22s ease;display:flex;flex-direction:column;}
+#dp.open{width:300px;}
+.dph{flex-shrink:0;padding:14px 14px 10px;border-bottom:2px solid var(--border);display:flex;align-items:flex-start;gap:8px;}
+.dpk{font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace;}
+.dpt{font-size:13px;font-weight:500;margin-top:3px;line-height:1.4;}
+.dpc{margin-left:auto;background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;flex-shrink:0;}
+.dpc:hover{color:var(--text);}
+.dpb{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px;}
+.df{display:flex;flex-direction:column;gap:4px;}
+.dl{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;color:var(--text3);}
+.dv{font-size:12px;color:var(--text);}
+.dv.mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;word-break:break-all;}
+.dsep{height:1px;background:var(--border);}
+.ai{display:flex;gap:7px;font-size:11px;}
+.at{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3);white-space:nowrap;padding-top:1px;}
+.ax{color:var(--text2);}
+.ax strong{color:var(--text);}
+.jtag{display:inline-flex;align-items:center;gap:4px;background:var(--accent-dim);border:1px solid rgba(230,0,0,0.2);border-radius:4px;padding:2px 8px;font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--accent);cursor:pointer;}
+
+/* BULK */
+#bulk{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.15);z-index:300;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;}
+#bulk.show{opacity:1;pointer-events:all;transform:translateX(-50%) translateY(0);}
+#bulk .cnt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text2);}
+
+/* MODALS */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:400;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+.ov.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:12px;width:520px;max-width:95vw;max-height:88vh;overflow-y:auto;transform:translateY(10px);transition:transform .2s;box-shadow:0 24px 60px rgba(0,0,0,.15);}
+.ov.open .modal{transform:translateY(0);}
+.mh{padding:16px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;}
+.mh h3{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;}
+.mh p{font-size:11px;color:var(--text3);margin-top:2px;}
+.mclose{margin-left:auto;background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;line-height:1;padding:2px;}
+.mclose:hover{color:var(--text);}
+.mb{padding:16px 18px;display:flex;flex-direction:column;gap:12px;}
+.mf{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg.full{grid-column:1/-1;}
+.fl{font-size:11px;font-weight:500;color:var(--text2);}
+.fi,.fs,.fta{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .14s;width:100%;}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--accent);}
+.fi::placeholder,.fta::placeholder{color:var(--text3);}
+.fs option{background:var(--surface);}
+.fta{resize:vertical;min-height:65px;}
+.fmono{font-family:'IBM Plex Mono',monospace;font-size:11.5px;}
+.prev{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:10px 12px;font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace;line-height:1.75;white-space:pre-wrap;}
+.prev .lb{color:var(--text2);}
+.tag-pill{display:inline-flex;align-items:center;gap:5px;background:var(--surface3);border:1px solid var(--border2);border-radius:20px;padding:3px 10px;font-size:11.5px;}
+
+input[type=checkbox]{accent-color:var(--accent);cursor:pointer;width:13px;height:13px;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" fill="white"/>
+      </svg>
+    </div>
+    VJ Hub <span class="logo-sub">Vodafone Jira Hub</span>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="sess-pill" onclick="togDD(event,'sess-dd')">
+    <div class="live"></div>
+    <span id="tb-sess-name">—</span>
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="white" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <div class="sdd" id="sess-dd" style="min-width:270px;top:calc(100% + 8px);left:0;background:var(--surface)" onclick="event.stopPropagation()">
+      <div style="padding:8px 10px 5px;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Switch Session</div>
+      <div id="sess-dd-list"></div>
+      <div style="height:1px;background:var(--border);margin:4px 0"></div>
+      <div class="sdd-i" onmousedown="openNewSess()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="margin-right:7px"><path d="M6 1v10M1 6h10" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span style="color:var(--accent);font-size:12px">New Session</span>
+      </div>
+    </div>
+  </div>
+  <div class="tb-r">
+    <div id="tb-team" style="display:flex;gap:5px"></div>
+    <div class="tb-sep"></div>
+    <div id="jira-dot" title="Not connected" style="background:#fbbf24" onclick="openJiraCfg()"></div>
+    <button class="tb-btn" onclick="openNewSess()">+ New Session</button>
+    <div id="me-av" class="av" style="background:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.5)" onclick="openJiraCfg()" title="Settings">?</div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div id="body-row">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="s-sec">
+      <div class="s-lbl">Views</div>
+      <div class="si on" data-view="all" onclick="setView(this,'all')">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x=".5" y=".5" width="12" height="2" rx=".5" fill="currentColor"/><rect x=".5" y="5" width="12" height="2" rx=".5" fill="currentColor" opacity=".5"/><rect x=".5" y="9.5" width="12" height="2" rx=".5" fill="currentColor" opacity=".3"/></svg>
+        All Bugs <span class="scnt" id="c-all">0</span>
+      </div>
+      <div class="si" data-view="open" onclick="setView(this,'open')"><div class="sdot" style="background:var(--open)"></div>Open<span class="scnt" id="c-open">0</span></div>
+      <div class="si" data-view="blocked" onclick="setView(this,'blocked')"><div class="sdot" style="background:var(--blocked)"></div>Blocked<span class="scnt" id="c-blocked">0</span></div>
+      <div class="si" data-view="retest" onclick="setView(this,'retest')"><div class="sdot" style="background:var(--retest)"></div>Needs Retest<span class="scnt" id="c-retest">0</span></div>
+      <div class="si" data-view="hold" onclick="setView(this,'hold')"><div class="sdot" style="background:var(--hold)"></div>On Hold<span class="scnt" id="c-hold">0</span></div>
+    </div>
+    <div class="sdiv"></div>
+    <div class="s-sec" id="team-sec">
+      <div class="s-lbl">Team</div>
+    </div>
+    <div class="sdiv"></div>
+    <div class="s-sec">
+      <div class="s-lbl">Sessions <button onclick="openNewSess()">+</button></div>
+      <div id="sess-list"></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+    <div id="toolbar">
+      <div class="tbh"><h2 id="tb-title">—</h2><p id="tb-sub">—</p></div>
+      <div class="srch">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="5" cy="5" r="3.8" stroke="#999" stroke-width="1.1"/><path d="M8 8l2.5 2.5" stroke="#999" stroke-width="1.1" stroke-linecap="round"/></svg>
+        <input id="q" type="text" placeholder="Search title, MSISDN, Corr ID…" oninput="render()">
+      </div>
+      <div style="display:flex;gap:5px">
+        <button class="chip on" onclick="sortBy(this,'none')">All</button>
+        <button class="chip" onclick="sortBy(this,'high')">🔴 High</button>
+        <button class="chip" onclick="sortBy(this,'mid')">🟡 Mid</button>
+      </div>
+      <div style="margin-left:auto">
+        <button class="btn btn-p" onclick="document.getElementById('ov-bug').classList.add('open')">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Add Bug
+        </button>
+      </div>
+    </div>
+
+    <div id="stats">
+      <div class="stat" onclick="setViewByName('open')"><div class="stat-n" style="color:var(--open)" id="s-open">0</div><div class="stat-l">Open</div></div>
+      <div class="stat" onclick="setViewByName('blocked')"><div class="stat-n" style="color:var(--blocked)" id="s-blocked">0</div><div class="stat-l">Blocked</div></div>
+      <div class="stat" onclick="setViewByName('retest')"><div class="stat-n" style="color:var(--retest)" id="s-retest">0</div><div class="stat-l">Retest</div></div>
+      <div class="stat" onclick="setViewByName('hold')"><div class="stat-n" style="color:var(--hold)" id="s-hold">0</div><div class="stat-l">Hold</div></div>
+      <div class="stat" onclick="setViewByName('fixed')"><div class="stat-n" style="color:var(--fixed)" id="s-fixed">0</div><div class="stat-l">Fixed</div></div>
+      <div class="stat"><div class="stat-n" style="color:var(--text2)" id="s-total">0</div><div class="stat-l">Total</div></div>
+    </div>
+
+    <div id="mid">
+      <div id="tw">
+        <table>
+          <thead><tr>
+            <th class="tc"><input type="checkbox" id="chkall" onchange="toggleAll(this)"></th>
+            <th class="tn">#</th>
+            <th>Issue Title</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>System</th>
+            <th>MSISDN</th>
+            <th>Correlation ID</th>
+            <th>TX</th>
+            <th>Assignee</th>
+            <th>Date</th>
+            <th>Comment</th>
+          </tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+
+      <!-- DETAIL PANEL -->
+      <div id="dp">
+        <div class="dph">
+          <div style="min-width:0;flex:1">
+            <div class="dpk" id="d-key"></div>
+            <div class="dpt" id="d-title"></div>
+          </div>
+          <button class="dpc" onclick="closeDet()">✕</button>
+        </div>
+        <div class="dpb">
+          <div class="df"><div class="dl">Status</div><div id="d-status"></div></div>
+          <div class="df"><div class="dl">Priority</div><div class="dv" id="d-pri"></div></div>
+          <div class="df"><div class="dl">System</div><div class="dv" id="d-sys"></div></div>
+          <div class="df"><div class="dl">MSISDN</div><div class="dv mono" id="d-ms"></div></div>
+          <div class="df"><div class="dl">Correlation ID</div><div class="dv mono" id="d-co"></div></div>
+          <div class="df"><div class="dl">TX</div><div class="dv mono" id="d-tx"></div></div>
+          <div class="df">
+            <div class="dl">Assigned To</div>
+            <select class="fs" id="d-as" onchange="chgAssign(this.value)" style="font-size:12px;padding:5px 8px;margin-top:2px"></select>
+          </div>
+          <div class="df"><div class="dl">Jira Issue</div><div id="d-ji"></div></div>
+          <div class="dsep"></div>
+          <div class="dl">Activity</div>
+          <div id="d-act" style="display:flex;flex-direction:column;gap:9px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /app -->
+
+<!-- BULK BAR -->
+<div id="bulk">
+  <span class="cnt" id="bcnt">0 selected</span>
+  <button class="btn btn-g" style="font-size:11px;padding:4px 9px" onclick="bulkSet('Fixed')">→ Fixed</button>
+  <button class="btn btn-g" style="font-size:11px;padding:4px 9px" onclick="bulkSet('Retest')">→ Retest</button>
+  <button class="btn btn-g" style="font-size:11px;padding:4px 9px;color:var(--blocked)" onclick="bulkSet('Blocked')">→ Blocked</button>
+  <button class="btn btn-g" style="font-size:11px;padding:4px 9px" onclick="clearSel()">Clear</button>
+</div>
+
+<!-- LOGIN MODAL -->
+<div id="ov-login" class="ov" style="z-index:600;background:rgba(180,0,0,0.2)">
+  <div class="modal" style="width:400px">
+    <div class="mh" style="background:var(--accent);border-radius:12px 12px 0 0;flex-direction:column;align-items:flex-start;gap:6px">
+      <div style="display:flex;align-items:center;gap:9px">
+        <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="white"/></svg>
+        </div>
+        <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:#fff">VJ Hub</span>
+        <span style="font-size:10px;color:rgba(255,255,255,0.65)">Vodafone Jira Hub</span>
+      </div>
+      <h3 style="color:#fff;margin-top:2px">Sign in to continue</h3>
+      <p style="color:rgba(255,255,255,0.7)">Uses your Vodafone Jira credentials</p>
+    </div>
+    <div class="mb">
+      <div class="fg full">
+        <label class="fl">NT Username</label>
+        <input class="fi" id="login-username" placeholder="e.g. SayedM30" onkeydown="if(event.key==='Enter')document.getElementById('login-password').focus()">
+      </div>
+      <div class="fg full">
+        <label class="fl">Password</label>
+        <input class="fi" id="login-password" type="password" placeholder="Your Vodafone password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div id="login-error" style="display:none;background:var(--blocked-bg);border:1px solid var(--blocked);border-radius:7px;padding:8px 12px;font-size:11.5px;color:var(--blocked)"></div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-p" id="login-btn" style="flex:1;justify-content:center;font-size:13px" onclick="doLogin()">
+        Sign In →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW SESSION MODAL -->
+<div id="ov-sess" class="ov" style="z-index:500" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" style="width:500px">
+    <div class="mh">
+      <div><h3>New Testing Session</h3><p>Linked to one Jira story with its own team roster</p></div>
+      <button class="mclose" onclick="document.getElementById('ov-sess').classList.remove('open')">✕</button>
+    </div>
+    <div class="mb">
+      <div class="fg full">
+        <label class="fl">Story / Feature Name *</label>
+        <input class="fi" id="ns-name" placeholder="e.g. CVM With Cash || Data">
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">Jira Story Key</label>
+          <input class="fi fmono" id="ns-key" placeholder="e.g. MKTG-MS-3617">
+        </div>
+        <div class="fg">
+          <label class="fl">Sprint / Cycle</label>
+          <input class="fi" id="ns-sprint" placeholder="e.g. Sprint 6 — Jan">
+        </div>
+      </div>
+      <div class="fg full">
+        <label class="fl">Team Members</label>
+        <div id="ns-team-list" style="display:flex;flex-wrap:wrap;gap:6px;min-height:16px;margin-bottom:8px"></div>
+        <div style="display:flex;gap:8px">
+          <input class="fi" id="ns-mem-name" placeholder="Name e.g. Sara" style="flex:1.2"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();addMember();}">
+          <select class="fs" id="ns-mem-sys" style="flex:1">
+            <option value="">— System —</option>
+            <option>Tibco</option><option>PE</option><option>USSD</option>
+            <option>Cash Tribe</option><option>Charging</option>
+            <option>QA</option><option>PO</option><option>Backend</option><option>Frontend</option>
+          </select>
+          <button class="btn btn-g" style="font-size:11px;padding:5px 10px;white-space:nowrap" onclick="addMember()">+ Add</button>
+        </div>
+        <div style="font-size:10.5px;color:var(--text3);margin-top:5px">Each member's system determines their color tag. They'll appear in the Assignee dropdown for this session.</div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-g" onclick="document.getElementById('ov-sess').classList.remove('open')">Cancel</button>
+      <button class="btn btn-p" onclick="createSess()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1.5 6l3 3L10.5 2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Create Session
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- BUG MODAL -->
+<div id="ov-bug" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="mh">
+      <div><h3>New Bug Report</h3><p id="bug-sub">Creates Jira issue in current session</p></div>
+      <button class="mclose" onclick="document.getElementById('ov-bug').classList.remove('open')">✕</button>
+    </div>
+    <div class="mb">
+      <div class="fg full">
+        <label class="fl">Issue Title *</label>
+        <input class="fi" id="f-title" placeholder="Describe the bug clearly…" oninput="updPrev()">
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">Status</label>
+          <select class="fs" id="f-status" onchange="updPrev()">
+            <option>Open</option><option>Blocked</option><option>Hold</option><option>Question</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl">Priority</label>
+          <select class="fs" id="f-priority" onchange="updPrev()">
+            <option value="">— None —</option><option>High</option><option>Mid</option><option>Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">System</label>
+          <select class="fs" id="f-system" onchange="updPrev()">
+            <option value="">— System —</option>
+            <option>Tibco</option><option>PE</option><option>USSD</option>
+            <option>Cash Tribe</option><option>Charging</option>
+            <option>QA</option><option>PO</option><option>Backend</option><option>Frontend</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl">Assign To</label>
+          <select class="fs" id="f-assign" onchange="updPrev()">
+            <option value="">— Unassigned —</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">MSISDN</label>
+          <input class="fi fmono" id="f-msisdn" placeholder="201040723114" oninput="updPrev()">
+        </div>
+        <div class="fg">
+          <label class="fl">Correlation ID</label>
+          <input class="fi fmono" id="f-corr" placeholder="88432ef…" oninput="updPrev()">
+        </div>
+      </div>
+      <div class="fg full">
+        <label class="fl">TX</label>
+        <input class="fi fmono" id="f-tx" placeholder="TX value" oninput="updPrev()">
+      </div>
+      <div class="fg full">
+        <label class="fl">Steps / Notes</label>
+        <textarea class="fta" id="f-notes" placeholder="Steps to reproduce or additional context…" oninput="updPrev()"></textarea>
+      </div>
+      <div class="fg full">
+        <label class="fl" style="display:flex;align-items:center;gap:5px">
+          <span style="background:#1c3a6b;border-radius:3px;padding:1px 5px;font-size:9px;color:#4f8ef7;font-weight:700">J</span>
+          Jira Description Preview
+        </label>
+        <div class="prev" id="prev"><span style="color:var(--text3)">Fill in fields above to preview…</span></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-g" onclick="document.getElementById('ov-bug').classList.remove('open')">Cancel</button>
+      <button class="btn btn-p" id="submit-btn" onclick="submitBug()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1.5 6l3 3L10.5 2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Create Bug in Jira
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- JIRA CONFIG MODAL -->
+<div id="ov-jira" class="ov" style="z-index:500" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" style="width:440px">
+    <div class="mh">
+      <div><h3>Jira Connection</h3><p>Update your Vodafone Jira credentials</p></div>
+      <button class="mclose" onclick="document.getElementById('ov-jira').classList.remove('open')">✕</button>
+    </div>
+    <div class="mb">
+      <div id="jira-banner" style="background:var(--surface3);border:1px solid var(--border2);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px;font-size:12px">
+        <div id="jira-banner-dot" style="width:8px;height:8px;border-radius:50%;background:var(--text3);flex-shrink:0"></div>
+        <span id="jira-banner-txt" style="color:var(--text2)">Not connected</span>
+      </div>
+      <div class="fg full"><label class="fl">Jira Base URL</label><input class="fi fmono" id="jira-url" placeholder="https://jira.vf-eg.internal.vodafone.com"></div>
+      <div class="fg full"><label class="fl">Jira Username</label><input class="fi" id="jira-username" placeholder="e.g. SayedM30"></div>
+      <div class="fg full"><label class="fl">Jira Password</label><input class="fi" id="jira-password" type="password" placeholder="Your Jira password"></div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Bug Project Key</label><input class="fi fmono" id="jira-proj" placeholder="e.g. MKTG"></div>
+        <div class="fg"><label class="fl">Tracking Project Key</label><input class="fi fmono" id="jira-track" placeholder="e.g. IT"></div>
+      </div>
+      <div style="font-size:10.5px;color:var(--text3);line-height:1.6">
+        Credentials are encoded as <span style="font-family:'IBM Plex Mono',monospace">Base64(username:password)</span> and sent in the Authorization header. They are stored in memory only and never saved to disk.
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-g" onclick="testJira()">Test Connection</button>
+      <button class="btn btn-p" onclick="saveJira()">Save & Connect</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONSTANTS ──
+const JIRA_URL='https://jira.vf-eg.internal.vodafone.com';
+const SC={'Open':'p-open','Fixed':'p-fixed','Hold':'p-hold','Retest':'p-retest','Blocked':'p-blocked','Out of scope':'p-scope','Question':'p-question'};
+const ALL_S=Object.keys(SC);
+const SYS_COL={'Tibco':'#2563eb','PE':'#7c3aed','USSD':'#059669','Cash Tribe':'#d97706','Charging':'#db2777','QA':'#16a34a','PO':'#0891b2','Backend':'#4f46e5','Frontend':'#0284c7'};
+const AV_COLS=['#e60000','#2563eb','#7c3aed','#059669','#d97706','#db2777','#0891b2','#4f46e5'];
+
+// ── STATE ──
+let me = {name:'',role:'',system:'',jiraUrl:'',jiraToken:''};
+let jiraOk = false;
+let sessions = [
+  {
+    id:1, name:'CVM With Cash ‖ Data', key:'MKTG-MS-3617', sprint:'Sprint 5 — Dec',
+    team:[
+      {label:'Tibco (Sara)', system:'Tibco'},
+      {label:'PE (Aya)', system:'PE'},
+      {label:'USSD (Mohamed)', system:'USSD'},
+      {label:'Cash Tribe', system:'Cash Tribe'},
+      {label:'PO', system:'PO'}
+    ],
+    bugs:[
+      {id:1,title:'After entering wallet password shows wrong message',jira:'MKTG-1223',status:'Fixed',priority:'',system:'Tibco',msisdn:'',corr:'320664-5822-4c21-a37e-f7d5e2d0e753',tx:'',assign:'Tibco (Sara)',date:'17-Dec',comment:''},
+      {id:2,title:'Cash Balance Issue',jira:'MKTG-1224',status:'Fixed',priority:'',system:'Cash Tribe',msisdn:'',corr:'',tx:'',assign:'Cash Tribe',date:'17-Dec',comment:'Waiting for their respond'},
+      {id:3,title:'Flex 5 is Eligible for Cash wallet',jira:'MKTG-1225',status:'Fixed',priority:'',system:'PE',msisdn:'',corr:'',tx:'',assign:'PE (Aya)',date:'17-Dec',comment:''},
+      {id:4,title:'ACP choice visible when customer not eligible and vice versa',jira:'MKTG-1226',status:'Fixed',priority:'Mid',system:'USSD',msisdn:'',corr:'',tx:'',assign:'USSD (Mohamed)',date:'17-Dec',comment:''},
+      {id:5,title:'Mins offer in scope — what cohort will it be on',jira:'MKTG-1227',status:'Fixed',priority:'',system:'PO',msisdn:'',corr:'',tx:'',assign:'PO',date:'17-Dec',comment:'Pilot and not in scope'},
+      {id:6,title:'ACP option without agree not adding Grace offer to MSISDN',jira:'MKTG-1228',status:'Fixed',priority:'',system:'USSD',msisdn:'',corr:'',tx:'',assign:'USSD (Mohamed)',date:'17-Dec',comment:'ACP temporarily descoped'},
+      {id:7,title:'vf Cash wallet after typing password grace bundle not in el profile',jira:'MKTG-1229',status:'Fixed',priority:'',system:'Tibco',msisdn:'',corr:'',tx:'',assign:'Tibco (Sara)',date:'17-Dec',comment:''},
+      {id:8,title:'vf Cash wallet shows wrong message in flex 5 after password',jira:'MKTG-1230',status:'Fixed',priority:'High',system:'PE',msisdn:'',corr:'88432ef40ae655cd4168dcb7cb7f2343',tx:'',assign:'PE (Aya)',date:'4-Jan',comment:'Related to PE and cash pin'},
+      {id:9,title:'ACP Redeem flow shows wrong message after confirming',jira:'MKTG-1231',status:'Hold',priority:'',system:'PE',msisdn:'',corr:'45af7d40ae655cd0b096bb89dd38639',tx:'',assign:'PE (Aya)',date:'4-Jan',comment:''},
+      {id:10,title:'VF cash wallet password phase cancel — grace bundle not added',jira:'MKTG-1232',status:'Out of scope',priority:'Low',system:'USSD',msisdn:'',corr:'',tx:'',assign:'USSD (Mohamed)',date:'4-Jan',comment:'Need development in MI'},
+      {id:11,title:'Out of scope — additional item',jira:'MKTG-1233',status:'Out of scope',priority:'',system:'',msisdn:'',corr:'',tx:'',assign:'',date:'4-Jan',comment:''},
+      {id:12,title:'Redeem from cash wallet — bundle deducted from wallet in flex 4',jira:'MKTG-1234',status:'Fixed',priority:'',system:'Tibco',msisdn:'',corr:'30b9ec5f0ae655cd0b096bb89609e3cb',tx:'',assign:'Tibco (Sara)',date:'5-Jan',comment:''},
+      {id:13,title:'Cash wallet 0 balance increases after customer subscribes with grace',jira:'MKTG-1235',status:'Fixed',priority:'High',system:'Cash Tribe',msisdn:'',corr:'',tx:'',assign:'Cash Tribe',date:'5-Jan',comment:'Pending on issue 14'},
+      {id:14,title:"What cohort will have Renewal EQ — not on 127",jira:'MKTG-1236',status:'Question',priority:'',system:'PE',msisdn:'',corr:'',tx:'',assign:'PE (Aya)',date:'5-Jan',comment:''},
+      {id:15,title:'Main balance + zero wallet balance shows wrong bundle',jira:'MKTG-1237',status:'Retest',priority:'',system:'USSD',msisdn:'',corr:'88fda5cb0ae655cd4168dcb740edecdc',tx:'',assign:'USSD (Mohamed)',date:'4-Jan',comment:''},
+      {id:16,title:'Existing offer override assigns wrong bundle',jira:'MKTG-1238',status:'Retest',priority:'High',system:'PE',msisdn:'1023480371',corr:'3dc9675d0ae655cd4168dcb740b05d379',tx:'',assign:'PE (Aya)',date:'4-Jan',comment:''},
+      {id:17,title:'Flex 5 Wallet redeem done but shows wrong Social message',jira:'MKTG-1239',status:'Blocked',priority:'',system:'Tibco',msisdn:'1010407533',corr:'8f323be30ae655cd4168dcb75be62ae0',tx:'',assign:'Tibco (Sara)',date:'5-Jan',comment:''},
+      {id:18,title:'Flex 5 overwrite with CVM offer while Disabled offer state',jira:'MKTG-1240',status:'Blocked',priority:'',system:'Tibco',msisdn:'1010407533',corr:'813e32120ae655cd4168dcb796a05a37',tx:'',assign:'Tibco (Sara)',date:'5-Jan',comment:''},
+      {id:19,title:'Hold — pending dev response on integration',jira:'MKTG-1241',status:'Hold',priority:'Mid',system:'Cash Tribe',msisdn:'',corr:'',tx:'',assign:'Cash Tribe',date:'6-Jan',comment:''},
+      {id:20,title:'Retest needed after fix deployed to staging',jira:'MKTG-1242',status:'Retest',priority:'',system:'USSD',msisdn:'201040723114',corr:'',tx:'',assign:'USSD (Mohamed)',date:'6-Jan',comment:''},
+      {id:21,title:'New regression found in full regression run',jira:'MKTG-1243',status:'Open',priority:'High',system:'Tibco',msisdn:'201040723114',corr:'',tx:'',assign:'Tibco (Sara)',date:'6-Jan',comment:''},
+    ]
+  },
+  {
+    id:2, name:'Flex 5 Upgrade', key:'MKTG-MS-3890', sprint:'Sprint 5 — Dec',
+    team:[{label:'Mohamed (Dev)',system:'Backend'},{label:'Charging Team',system:'Charging'},{label:'Sara (QA)',system:'QA'}],
+    bugs:[
+      {id:1,title:'Flex 5 offer not displaying after upgrade',jira:'MKTG-2001',status:'Open',priority:'High',system:'Backend',msisdn:'201010101010',corr:'',tx:'',assign:'Mohamed (Dev)',date:'6-Jan',comment:''},
+      {id:2,title:'Balance not refreshing after Flex 5 redeem',jira:'MKTG-2002',status:'Retest',priority:'Mid',system:'Charging',msisdn:'',corr:'abc123def456',tx:'TX-9921',assign:'Charging Team',date:'6-Jan',comment:''},
+      {id:3,title:'Wrong tier shown for Flex 5 customers',jira:'MKTG-2003',status:'Blocked',priority:'High',system:'Backend',msisdn:'201020202020',corr:'',tx:'',assign:'Sara (QA)',date:'7-Jan',comment:'Waiting on BE fix'},
+    ]
+  },
+  {
+    id:3, name:'MasterCard Integration', key:'MKTG-MS-4102', sprint:'Sprint 5 — Dec',
+    team:[{label:'PE (Aya)',system:'PE'},{label:'USSD (Mohamed)',system:'USSD'},{label:'Charging Team',system:'Charging'}],
+    bugs:[]
+  }
+];
+
+let activeId=1, sel=new Set(), view='all', asgFilter=null, openDD=null, detId=null, nsMems=[];
+
+// ── GETTERS ──
+const getSess=()=>sessions.find(s=>s.id===activeId);
+const getBugs=()=>getSess()?.bugs||[];
+const getTeam=()=>getSess()?.team||[];
+
+// ── COLOR HELPERS ──
+function sysColor(sys){return SYS_COL[sys]||'#6b7280';}
+function memColor(m){
+  if(typeof m==='object') return SYS_COL[m.system]||AV_COLS[Math.abs([...(m.label||'')].reduce((h,c)=>(h<<5)-h+c.charCodeAt(0),0))%AV_COLS.length];
+  // m is a raw string (assign value) — try to match against current team
+  const found=getTeam().find(t=>t.label===m);
+  if(found) return SYS_COL[found.system]||AV_COLS[Math.abs([...(found.label||'')].reduce((h,c)=>(h<<5)-h+c.charCodeAt(0),0))%AV_COLS.length];
+  return AV_COLS[Math.abs([...(m||'')].reduce((h,c)=>(h<<5)-h+c.charCodeAt(0),0))%AV_COLS.length];
+}
+function memIni(m){const lbl=typeof m==='object'?m.label:m;return(lbl||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+function memLabel(m){return typeof m==='object'?m.label:m;}
+
+// ── UI COMPONENTS ──
+function sysChip(sys){
+  if(!sys)return`<span style="color:var(--text3);font-size:11px">—</span>`;
+  const c=sysColor(sys);
+  return`<span style="display:inline-flex;align-items:center;background:${c}15;color:${c};border:1px solid ${c}30;border-radius:4px;padding:2px 8px;font-size:10.5px;font-weight:600;white-space:nowrap">${sys}</span>`;
+}
+
+function pill(status,id,click=true){
+  const sc=SC[status]||'p-open';
+  if(!click)return`<span class="pill ${sc}" style="pointer-events:none"><span class="dot" style="background:currentColor"></span>${status}</span>`;
+  const items=ALL_S.map(s=>`<div class="sdd-i" onmousedown="chgStatus(event,${id},'${s}')"><span class="pill ${SC[s]}" style="pointer-events:none;padding:2px 7px;font-size:10.5px"><span class="dot" style="background:currentColor"></span>${s}</span></div>`).join('');
+  return`<button class="pill ${sc}" onclick="togDD(event,'dd${id}')"><span class="dot" style="background:currentColor"></span>${status}<div class="sdd" id="dd${id}">${items}</div></button>`;
+}
+
+function priC(p){
+  if(!p)return`<span style="color:var(--text3)">—</span>`;
+  const c=p==='High'?'H':p==='Mid'?'M':'L';
+  const i=p==='High'?'▲':p==='Mid'?'■':'▼';
+  return`<span class="pri ${c}">${i} ${p}</span>`;
+}
+
+function asgnC(a,id){
+  const team=getTeam();
+  const col=a?memColor(team.find(m=>memLabel(m)===a)||a):'#ccc';
+  const ini=a?a.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase():'?';
+  const chip=`<div class="mav" style="background:${col}">${ini}</div><span>${a?a.split('(')[0].trim():'Unassigned'}</span>`;
+  const items=team.map(m=>`<div class="sdd-i" style="${memLabel(m)===a?'background:var(--surface3)':''}" onmousedown="chgAssignRow(event,${id},'${memLabel(m).replace(/'/g,"\\'")}')">
+    <div class="mav" style="background:${memColor(m)};margin-right:7px">${memIni(m)}</div>
+    <div><div style="font-size:12px">${memLabel(m).split('(')[0].trim()}</div>${m.system?`<div style="font-size:10px;color:var(--text3)">${m.system}</div>`:''}</div>
+  </div>`).join('');
+  return`<button class="asgn-btn" onclick="togDD(event,'ad${id}')">
+    ${chip}
+    <svg width="9" height="9" viewBox="0 0 9 9" fill="none" style="margin-left:2px;opacity:.4"><path d="M1.5 3L4.5 6L7.5 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <div class="sdd" id="ad${id}" style="min-width:180px">${items}</div>
+  </button>`;
+}
+
+function editCell(id,field,val,extra=''){
+  const isCmt=field==='comment';
+  const display=val
+    ?`<span class="ec-val ${isCmt?'':'ec-mono'}">${!isCmt&&val.length>14?val.slice(0,14)+'…':val}</span>`
+    :`<span class="ec-empty">+ add</span>`;
+  return`<div class="ec ${extra}" onclick="startEdit(event,${id},'${field}')" title="${val||''}">
+    ${display}
+    ${val?`<button class="cpb ec-cp" onmousedown="cpIt(event,'${val.replace(/'/g,"\\'")}')">copy</button>`:''}
+  </div>`;
+}
+
+// ── INTERACTIONS ──
+function togDD(e,ddId){
+  e.stopPropagation();
+  const dd=document.getElementById(ddId);
+  if(!dd)return;
+  if(openDD&&openDD!==dd)openDD.classList.remove('open');
+  dd.classList.toggle('open');
+  openDD=dd.classList.contains('open')?dd:null;
+}
+document.addEventListener('click',()=>{if(openDD){openDD.classList.remove('open');openDD=null;}});
+
+function chgStatus(e,id,s){
+  e.stopPropagation();
+  const b=getBugs().find(x=>x.id===id);if(b)b.status=s;
+  if(openDD){openDD.classList.remove('open');openDD=null;}
+  render();if(detId===id)openDet(id);
+}
+function chgAssignRow(e,id,val){
+  e.stopPropagation();
+  const b=getBugs().find(x=>x.id===id);if(b)b.assign=val;
+  if(openDD){openDD.classList.remove('open');openDD=null;}
+  render();if(detId===id)openDet(id);
+}
+function cpIt(e,v){
+  e.stopPropagation();
+  navigator.clipboard.writeText(v).catch(()=>{});
+  e.target.textContent='✓';setTimeout(()=>e.target.textContent='copy',1200);
+}
+function startEdit(e,id,field){
+  e.stopPropagation();
+  const b=getBugs().find(x=>x.id===id);if(!b)return;
+  const cell=e.currentTarget,isCmt=field==='comment',cur=b[field]||'';
+  cell.innerHTML=`<input class="ec-input${isCmt?'':' ec-mono'}" value="${cur.replace(/"/g,'&quot;')}"
+    placeholder="${isCmt?'Add note…':field==='msisdn'?'MSISDN…':'Value…'}"
+    ${isCmt?'style="width:150px"':''}
+    onblur="saveCell(${id},'${field}',this.value)"
+    onkeydown="if(event.key==='Enter'||event.key==='Escape')this.blur()">`;
+  const inp=cell.querySelector('input');inp.focus();inp.select();
+}
+function saveCell(id,field,val){
+  const b=getBugs().find(x=>x.id===id);if(!b)return;
+  b[field]=val.trim();render();if(detId===id)openDet(id);
+}
+
+// ── SELECTION ──
+function togSel(id){sel.has(id)?sel.delete(id):sel.add(id);updBulk();render();}
+function toggleAll(cb){getBugs().forEach(b=>cb.checked?sel.add(b.id):sel.delete(b.id));updBulk();render();}
+function clearSel(){sel.clear();updBulk();render();}
+function bulkSet(s){sel.forEach(id=>{const b=getBugs().find(x=>x.id===id);if(b)b.status=s;});clearSel();}
+function updBulk(){
+  const bar=document.getElementById('bulk');
+  document.getElementById('bcnt').textContent=`${sel.size} selected`;
+  sel.size>0?bar.classList.add('show'):bar.classList.remove('show');
+}
+
+// ── FILTERS / SORT ──
+function setView(el,v){
+  view=v;asgFilter=null;
+  document.querySelectorAll('.si[data-view]').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');render();
+}
+function setViewByName(v){
+  view=v;asgFilter=null;
+  document.querySelectorAll('.si[data-view]').forEach(x=>x.classList.toggle('on',x.dataset.view===v));
+  render();
+}
+function setAsgFilter(el,a){
+  asgFilter=asgFilter===a?null:a;
+  document.querySelectorAll('#team-sec .si').forEach(x=>x.classList.remove('on'));
+  if(asgFilter)el.classList.add('on');render();
+}
+function sortBy(el,v){
+  const bugs=getBugs();
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');
+  if(v==='high')bugs.sort((a,b)=>(a.priority==='High'?0:1)-(b.priority==='High'?0:1));
+  else if(v==='mid')bugs.sort((a,b)=>(a.priority==='Mid'?0:1)-(b.priority==='Mid'?0:1));
+  else bugs.sort((a,b)=>a.id-b.id);
+  render();
+}
+
+// ── SESSION MANAGEMENT ──
+function switchSess(id){
+  activeId=id;sel.clear();view='all';asgFilter=null;detId=null;
+  document.getElementById('dp').classList.remove('open');
+  if(openDD){openDD.classList.remove('open');openDD=null;}
+  renderAll();
+}
+
+function openNewSess(){
+  nsMems=[];
+  ['ns-name','ns-key','ns-sprint','ns-mem-name'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('ns-mem-sys').value='';
+  renderNsMems();
+  document.getElementById('ov-sess').classList.add('open');
+  if(openDD){openDD.classList.remove('open');openDD=null;}
+}
+function renderNsMems(){
+  document.getElementById('ns-team-list').innerHTML=nsMems.map((m,i)=>`
+    <div class="tag-pill">
+      <div class="mav" style="background:${memColor(m)};width:16px;height:16px;font-size:7px">${memIni(m)}</div>
+      <span>${m.label}</span>
+      ${m.system?`<span style="font-size:9.5px;color:var(--text3)">${m.system}</span>`:''}
+      <button onclick="nsMems.splice(${i},1);renderNsMems()" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;line-height:1;padding:0 0 0 2px">×</button>
+    </div>`).join('');
+}
+function addMember(){
+  const name=document.getElementById('ns-mem-name').value.trim();
+  const sys=document.getElementById('ns-mem-sys').value;
+  if(!name)return;
+  const label=sys?`${name} (${sys})`:name;
+  if(nsMems.find(m=>m.label===label))return;
+  nsMems.push({label,system:sys});
+  document.getElementById('ns-mem-name').value='';
+  document.getElementById('ns-mem-sys').value='';
+  renderNsMems();
+  document.getElementById('ns-mem-name').focus();
+}
+function createSess(){
+  const name=document.getElementById('ns-name').value.trim();
+  if(!name){document.getElementById('ns-name').focus();return;}
+  const s={
+    id:Math.max(...sessions.map(s=>s.id))+1,
+    name,
+    key:document.getElementById('ns-key').value.trim()||'—',
+    sprint:document.getElementById('ns-sprint').value.trim()||'—',
+    team:[...nsMems],
+    bugs:[]
+  };
+  sessions.push(s);
+  document.getElementById('ov-sess').classList.remove('open');
+  switchSess(s.id);
+}
+
+// ── RENDER HELPERS ──
+function renderSessDD(){
+  document.getElementById('sess-dd-list').innerHTML=sessions.map(s=>`
+    <div class="sdd-i" style="${s.id===activeId?'background:var(--surface3)':''}"
+      onmousedown="switchSess(${s.id});document.getElementById('sess-dd').classList.remove('open')">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:${s.id===activeId?600:400};color:${s.id===activeId?'var(--accent)':'var(--text)'}">${s.name}</div>
+        <div style="font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace;margin-top:1px">${s.key} · ${s.sprint}</div>
+      </div>
+      <span style="font-size:10px;color:var(--text3);margin-left:8px;flex-shrink:0">${s.bugs.length||'empty'}</span>
+    </div>`).join('');
+}
+function renderSessList(){
+  document.getElementById('sess-list').innerHTML=sessions.map(s=>`
+    <div class="si ${s.id===activeId?'on':''}" onclick="switchSess(${s.id})">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.1"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px">${s.name}</span>
+      <span class="scnt">${s.bugs.length||'—'}</span>
+    </div>`).join('');
+}
+function renderTeamSidebar(){
+  const bugs=getBugs(),team=getTeam();
+  document.getElementById('team-sec').innerHTML=`<div class="s-lbl">Team</div>`+
+    team.map(m=>`
+      <div class="si" onclick="setAsgFilter(this,'${memLabel(m).replace(/'/g,"\\'")}')">
+        <div class="mav" style="background:${memColor(m)}">${memIni(m)}</div>
+        <div style="flex:1;min-width:0">
+          <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${memLabel(m).split('(')[0].trim()}</div>
+          ${m.system?`<div style="font-size:9.5px;color:var(--text3)">${m.system}</div>`:''}
+        </div>
+        <span class="scnt">${bugs.filter(b=>b.assign===memLabel(m)).length||'—'}</span>
+      </div>`).join('');
+}
+function renderTopbarTeam(){
+  const team=getTeam();
+  document.getElementById('tb-team').innerHTML=
+    team.slice(0,4).map(m=>`<div class="av" style="background:${memColor(m)}" title="${memLabel(m)}">${memIni(m)}</div>`).join('')+
+    (team.length>4?`<div class="av" style="background:rgba(255,255,255,0.2);font-size:9px">+${team.length-4}</div>`:'');
+}
+function renderAssignDropdowns(){
+  const team=getTeam();
+  const opts=`<option value="">— Unassigned —</option>`+team.map(m=>`<option value="${memLabel(m)}">${memLabel(m)}</option>`).join('');
+  ['f-assign','d-as'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});
+}
+
+function renderEmptyState(){
+  return`<tr><td colspan="12" style="text-align:center;padding:70px 20px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+      <div style="width:52px;height:52px;border-radius:12px;background:var(--accent-dim);border:2px solid rgba(230,0,0,0.15);display:flex;align-items:center;justify-content:center">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--text2)">No bugs yet</div>
+      <div style="font-size:12px;color:var(--text3);max-width:250px;line-height:1.6;text-align:center">This session has no bugs. Hit <strong style="color:var(--text2)">Add Bug</strong> to log the first issue.</div>
+      <button class="btn btn-p" style="margin-top:4px" onclick="document.getElementById('ov-bug').classList.add('open')">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Add First Bug
+      </button>
+    </div>
+  </td></tr>`;
+}
+
+// ── MAIN RENDER ──
+function render(){
+  const bugs=getBugs();
+  const q=document.getElementById('q').value.toLowerCase();
+  const f=bugs.filter(b=>{
+    if(view==='open'&&b.status!=='Open')return false;
+    if(view==='blocked'&&b.status!=='Blocked')return false;
+    if(view==='retest'&&b.status!=='Retest')return false;
+    if(view==='hold'&&b.status!=='Hold')return false;
+    if(view==='fixed'&&b.status!=='Fixed')return false;
+    if(asgFilter&&b.assign!==asgFilter)return false;
+    if(q&&!b.title.toLowerCase().includes(q)&&!(b.msisdn||'').includes(q)&&!(b.corr||'').toLowerCase().includes(q)&&!(b.jira||'').toLowerCase().includes(q)&&!(b.system||'').toLowerCase().includes(q))return false;
+    return true;
+  });
+
+  document.getElementById('tb').innerHTML=
+    bugs.length===0 ? renderEmptyState() :
+    f.length===0 ? `<tr><td colspan="12" style="text-align:center;padding:40px;color:var(--text3);font-size:12px">No bugs match the current filter</td></tr>` :
+    f.map(b=>`
+      <tr class="${sel.has(b.id)?'sel':''}" onclick="openDet(${b.id})">
+        <td class="tc" onclick="event.stopPropagation()"><input type="checkbox" ${sel.has(b.id)?'checked':''} onchange="togSel(${b.id})"></td>
+        <td class="tn">${b.id}</td>
+        <td><div class="bname">${b.title}</div><div class="bkey">${b.jira}</div></td>
+        <td onclick="event.stopPropagation()" style="position:relative">${pill(b.status,b.id)}</td>
+        <td>${priC(b.priority)}</td>
+        <td>${sysChip(b.system||'')}</td>
+        <td onclick="event.stopPropagation()">${editCell(b.id,'msisdn',b.msisdn||'')}</td>
+        <td onclick="event.stopPropagation()">${editCell(b.id,'corr',b.corr||'')}</td>
+        <td onclick="event.stopPropagation()">${editCell(b.id,'tx',b.tx||'')}</td>
+        <td onclick="event.stopPropagation()" style="position:relative">${asgnC(b.assign,b.id)}</td>
+        <td class="ts">${b.date}</td>
+        <td onclick="event.stopPropagation()">${editCell(b.id,'comment',b.comment||'','cmt-cell')}</td>
+      </tr>`).join('');
+
+  const cnt=s=>bugs.filter(b=>b.status===s).length;
+  document.getElementById('c-all').textContent=bugs.length;
+  document.getElementById('c-open').textContent=cnt('Open');
+  document.getElementById('c-blocked').textContent=cnt('Blocked');
+  document.getElementById('c-retest').textContent=cnt('Retest');
+  document.getElementById('c-hold').textContent=cnt('Hold');
+  ['open','blocked','retest','hold','fixed'].forEach(s=>document.getElementById('s-'+s).textContent=cnt(s[0].toUpperCase()+s.slice(1)));
+  document.getElementById('s-total').textContent=bugs.length;
+
+  renderTeamSidebar();
+  renderSessList();
+  renderSessDD();
+}
+
+function renderAll(){
+  const sess=getSess();
+  document.getElementById('tb-sess-name').textContent=`${sess.name} — ${sess.sprint}`;
+  document.getElementById('tb-title').textContent=sess.name;
+  document.getElementById('tb-sub').textContent=`${sess.key} · ${sess.sprint}`;
+  document.getElementById('bug-sub').textContent=`Creates Jira issue in ${sess.key} · ${sess.sprint}`;
+  renderTopbarTeam();
+  renderAssignDropdowns();
+  render();
+}
+
+// ── DETAIL PANEL ──
+function openDet(id){
+  detId=id;
+  const b=getBugs().find(x=>x.id===id);if(!b)return;
+  document.getElementById('d-key').textContent=b.jira;
+  document.getElementById('d-title').textContent=b.title;
+  document.getElementById('d-status').innerHTML=pill(b.status,b.id,false);
+  document.getElementById('d-pri').textContent=b.priority||'—';
+  document.getElementById('d-sys').innerHTML=sysChip(b.system||'');
+  document.getElementById('d-ms').innerHTML=b.msisdn?`${b.msisdn}<button class="cpb" style="opacity:1" onclick="cpIt(event,'${b.msisdn}')">copy</button>`:'—';
+  document.getElementById('d-co').innerHTML=b.corr?`${b.corr}<button class="cpb" style="opacity:1" onclick="cpIt(event,'${b.corr}')">copy</button>`:'—';
+  document.getElementById('d-tx').innerHTML=b.tx?`${b.tx}<button class="cpb" style="opacity:1" onclick="cpIt(event,'${b.tx}')">copy</button>`:'—';
+  renderAssignDropdowns();
+  document.getElementById('d-as').value=b.assign||'';
+  document.getElementById('d-ji').innerHTML=`<span class="jtag" onclick="window.open('${me.jiraUrl}/browse/${b.jira}','_blank')">🔗 ${b.jira} ↗</span>`;
+  document.getElementById('d-act').innerHTML=[
+    `<div class="ai"><span class="at">${b.date}</span><span class="ax"><strong>${me.name||'QA'}</strong> created this bug</span></div>`,
+    `<div class="ai"><span class="at">${b.date}</span><span class="ax">Status → <strong>${b.status}</strong></span></div>`,
+    b.assign?`<div class="ai"><span class="at">${b.date}</span><span class="ax">Assigned to <strong>${b.assign}</strong></span></div>`:'',
+    b.comment?`<div class="ai"><span class="at">${b.date}</span><span class="ax">Note: ${b.comment}</span></div>`:'',
+  ].join('');
+  document.getElementById('dp').classList.add('open');
+}
+function chgAssign(val){
+  const b=getBugs().find(x=>x.id===detId);if(!b)return;
+  const prev=b.assign;b.assign=val;
+  const now=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('d-act').innerHTML+=`<div class="ai"><span class="at">${now}</span><span class="ax"><strong>${me.name||'You'}</strong> reassigned: <strong>${prev||'Unassigned'}</strong> → <strong>${val||'Unassigned'}</strong></span></div>`;
+  render();
+}
+function closeDet(){document.getElementById('dp').classList.remove('open');detId=null;}
+
+// ── BUG FORM ──
+function updPrev(){
+  const t=document.getElementById('f-title').value;
+  const s=document.getElementById('f-status').value;
+  const p=document.getElementById('f-priority').value;
+  const sys=document.getElementById('f-system').value;
+  const a=document.getElementById('f-assign').value;
+  const m=document.getElementById('f-msisdn').value;
+  const c=document.getElementById('f-corr').value;
+  const tx=document.getElementById('f-tx').value;
+  const n=document.getElementById('f-notes').value;
+  const sess=getSess();
+  if(!t&&!m&&!c){document.getElementById('prev').innerHTML='<span style="color:var(--text3)">Fill in fields above to preview…</span>';return;}
+  document.getElementById('prev').innerHTML=
+    `<span class="lb">*Bug Title:*</span> ${t||'—'}\n`+
+    `<span class="lb">*Status:*</span> ${s}\n`+
+    (p?`<span class="lb">*Priority:*</span> ${p}\n`:'')+
+    (sys?`<span class="lb">*System:*</span> ${sys}\n`:'')+
+    (m?`<span class="lb">*MSISDN:*</span> ${m}\n`:'')+
+    (c?`<span class="lb">*Correlation ID:*</span> ${c}\n`:'')+
+    (tx?`<span class="lb">*TX:*</span> ${tx}\n`:'')+
+    (a?`<span class="lb">*Assigned To:*</span> ${a}\n`:'')+
+    (n?`\n<span class="lb">*Steps/Notes:*</span>\n${n}\n`:'')+
+    `\n<span class="lb">*Reported by:*</span> ${me.name||'QA'} · ${sess?.sprint||'—'}`;
+}
+async function submitBug(){
+  const t=document.getElementById('f-title').value.trim();
+  if(!t){document.getElementById('f-title').focus();return;}
+  const btn=document.getElementById('submit-btn');
+  btn.textContent='Creating…';btn.disabled=true;
+  const bugs=getBugs();
+  const newId=(bugs.length?Math.max(...bugs.map(b=>b.id)):0)+1;
+  const sess=getSess();
+  const proj=sess.key&&sess.key!=='—'?sess.key.split('-')[0]:'MKTG';
+  const allIds=sess.bugs.map(b=>parseInt((b.jira||'').split('-').pop())||0);
+  const nextNum=(allIds.length?Math.max(...allIds):1000)+1;
+  const bugData={
+    title:t,
+    status:document.getElementById('f-status').value,
+    priority:document.getElementById('f-priority').value,
+    system:document.getElementById('f-system').value,
+    msisdn:document.getElementById('f-msisdn').value,
+    corr:document.getElementById('f-corr').value,
+    tx:document.getElementById('f-tx').value,
+    assign:document.getElementById('f-assign').value,
+  };
+  // Try real Jira first, fall back to local key
+  let jiraKey=`${proj}-${nextNum}`;
+  try {
+    const realKey=await createJiraIssue(bugData,sess);
+    if(realKey) jiraKey=realKey;
+  } catch(e){ console.warn('Jira create failed, using local key:',e.message); }
+
+  sess.bugs.unshift({
+    id:newId,
+    title:t,
+    jira:jiraKey,
+    status:document.getElementById('f-status').value,
+    priority:document.getElementById('f-priority').value,
+    system:document.getElementById('f-system').value,
+    msisdn:document.getElementById('f-msisdn').value,
+    corr:document.getElementById('f-corr').value,
+    tx:document.getElementById('f-tx').value,
+    assign:document.getElementById('f-assign').value,
+    date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}),
+    comment:''
+  });
+  btn.innerHTML=`<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1.5 6l3 3L10.5 2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Create Bug in Jira`;
+  btn.disabled=false;
+  document.getElementById('ov-bug').classList.remove('open');
+  ['f-title','f-msisdn','f-corr','f-tx','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-status').value='Open';
+  document.getElementById('f-priority').value='';
+  document.getElementById('f-system').value='';
+  document.getElementById('f-assign').value='';
+  updPrev();render();
+}
+
+// ── LOGIN ──
+function doLogin(){
+  const username=document.getElementById('login-username').value.trim();
+  const password=document.getElementById('login-password').value;
+  const errEl=document.getElementById('login-error');
+  const btn=document.getElementById('login-btn');
+
+  if(!username||!password){
+    errEl.textContent='Username and password are required.';
+    errEl.style.display='block';return;
+  }
+  errEl.style.display='none';
+  btn.textContent='Signing in…';btn.disabled=true;
+
+  const basicToken=btoa(`${username}:${password}`);
+  fetch(`${JIRA_URL}/rest/api/2/myself`,{
+    method:'GET',
+    headers:{'Authorization':`Basic ${basicToken}`,'Accept':'application/json'}
+  })
+  .then(r=>{
+    if(r.status===401) throw new Error('401');
+    if(!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  })
+  .then(data=>{
+    me={
+      name: data.displayName||username,
+      username,
+      jiraUrl: JIRA_URL,
+      basicToken,
+      system:'',
+      displayName: data.displayName||username
+    };
+    jiraOk=true;
+    document.getElementById('jira-dot').style.background='#4ade80';
+    document.getElementById('ov-login').classList.remove('open');
+    const ini=me.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const av=document.getElementById('me-av');
+    av.textContent=ini;av.title=`${me.name} · ${me.username}`;
+    av.style.background=me.system?sysColor(me.system):'#e60000';
+    btn.textContent='Sign In →';btn.disabled=false;
+    renderAll();
+  })
+  .catch(err=>{
+    btn.textContent='Sign In →';btn.disabled=false;
+    if(err.message==='401'){
+      errEl.textContent='Wrong username or password.';
+    } else if(err.message.includes('Failed to fetch')||err.message.includes('NetworkError')){
+      errEl.textContent='Cannot reach Jira. Make sure you are on the Vodafone network.';
+    } else {
+      errEl.textContent=`Login failed: ${err.message}`;
+    }
+    errEl.style.display='block';
+  });
+}
+
+// ── JIRA CONFIG ──
+function openJiraCfg(){
+  document.getElementById('jira-url').value=me.jiraUrl||'';
+  document.getElementById('jira-username').value=me.username||'';
+  document.getElementById('jira-password').value='';
+  const dot=document.getElementById('jira-banner-dot');
+  const txt=document.getElementById('jira-banner-txt');
+  dot.style.background=jiraOk?'var(--fixed)':'var(--text3)';
+  txt.textContent=jiraOk?`Connected as ${me.username} @ ${me.jiraUrl}`:'Not connected';
+  document.getElementById('ov-jira').classList.add('open');
+}
+function saveJira(){
+  const url=document.getElementById('jira-url').value.trim();
+  const user=document.getElementById('jira-username').value.trim();
+  const pass=document.getElementById('jira-password').value;
+  if(!url||!user||!pass){
+    document.getElementById('jira-banner-txt').textContent='Please fill in all fields.';
+    document.getElementById('jira-banner-dot').style.background='var(--blocked)';return;
+  }
+  me.jiraUrl=url;me.username=user;
+  me.basicToken=btoa(`${user}:${pass}`);
+  jiraOk=true;
+  document.getElementById('jira-dot').style.background='#4ade80';
+  document.getElementById('ov-jira').classList.remove('open');
+}
+async function testJira(){
+  const dot=document.getElementById('jira-banner-dot');
+  const txt=document.getElementById('jira-banner-txt');
+  const url=document.getElementById('jira-url').value.trim();
+  const user=document.getElementById('jira-username').value.trim();
+  const pass=document.getElementById('jira-password').value;
+  dot.style.background='var(--retest)';txt.textContent='Testing connection…';
+  if(!url||!user||!pass){dot.style.background='var(--blocked)';txt.textContent='Fill in all fields first.';return;}
+  try {
+    const token=btoa(`${user}:${pass}`);
+    const r=await fetch(`${url}/rest/api/2/myself`,{
+      method:'GET',
+      headers:{'Authorization':`Basic ${token}`,'Accept':'application/json','Content-Type':'application/json'}
+    });
+    if(!r.ok) throw new Error(`HTTP ${r.status} — check credentials`);
+    const data=await r.json();
+    dot.style.background='var(--fixed)';
+    txt.textContent=`✓ Connected as ${data.displayName||user}`;
+  } catch(e){
+    dot.style.background='var(--blocked)';
+    txt.textContent=e.message.includes('fetch')?'Cannot reach Jira (check VPN/network)':e.message;
+  }
+}
+
+// ── JIRA API ──
+function jiraFetch(path, options={}){
+  return fetch(`${me.jiraUrl}/rest/api/2${path}`,{
+    ...options,
+    headers:{
+      'Authorization':`Basic ${me.basicToken}`,
+      'Content-Type':'application/json',
+      'Accept':'application/json',
+      ...(options.headers||{})
+    }
+  });
+}
+async function jiraGet(path){
+  const r=await jiraFetch(path,{method:'GET'});
+  if(!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+async function jiraPost(path,body){
+  const r=await jiraFetch(path,{method:'POST',body:JSON.stringify(body)});
+  if(!r.ok){const t=await r.text();throw new Error(`HTTP ${r.status} — ${t}`);}
+  return r.json();
+}
+async function jiraPut(path,body){
+  const r=await jiraFetch(path,{method:'PUT',body:JSON.stringify(body)});
+  if(!r.ok){const t=await r.text();throw new Error(`HTTP ${r.status}`);}
+  return r.status===204?null:r.json();
+}
+
+async function createJiraIssue(bug, sess){
+  if(!jiraOk||!me.basicToken) return null;
+  const projKey=document.getElementById('jira-proj')?.value?.trim()||sess.key.split('-')[0]||'MKTG';
+  const desc=
+    `*MSISDN:* ${bug.msisdn||'—'}\n`+
+    `*Correlation ID:* ${bug.corr||'—'}\n`+
+    `*TX:* ${bug.tx||'—'}\n`+
+    `*System:* ${bug.system||'—'}\n`+
+    `*Assigned To:* ${bug.assign||'—'}\n`+
+    `*Session:* ${sess.name} · ${sess.sprint}\n`+
+    `*Reported by:* ${me.displayName||me.name}`;
+  const payload={
+    fields:{
+      project:{key:projKey},
+      summary:bug.title,
+      description:desc,
+      issuetype:{name:'Bug'},
+      priority:bug.priority?{name:bug.priority==='Mid'?'Medium':bug.priority}:{name:'Medium'}
+    }
+  };
+  const data=await jiraPost('/issue',payload);
+  return data.key; // e.g. "MKTG-1244"
+}
+document.addEventListener('keydown',e=>{
+  if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;
+  if(e.key==='n'){document.getElementById('ov-bug').classList.add('open');setTimeout(()=>document.getElementById('f-title').focus(),100);}
+  if(e.key==='Escape'){
+    ['ov-bug','ov-sess','ov-jira'].forEach(id=>document.getElementById(id).classList.remove('open'));
+    closeDet();
+  }
+});
+
+// ── INIT ──
+window.addEventListener('load',()=>{
+  // Show login — don't render table until user logs in
+  const login=document.getElementById('ov-login');
+  login.classList.add('open');
+  setTimeout(()=>document.getElementById('login-username').focus(),300);
+});
+// Initial render (behind login modal — data loads but login is on top)
+renderAll();
+</script>
+</body>
+</html>
