@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "VJ Hub - Vodafone Jira Hub",
+  "version": "1.0.0",
+  "description": "QA bug tracking and testing session management with Jira integration",
+  "action": {
+    "default_title": "VJ Hub"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["tabs"],
+  "host_permissions": [
+    "https://jira.vf-eg.internal.vodafone.com/*"
+  ]
+}
